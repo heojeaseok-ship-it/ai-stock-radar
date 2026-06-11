@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{META_DESCRIPTION}}">
+  
+  <!-- OpenGraph Metadata for SNS Sharing (KakaoTalk, Slack, etc.) -->
+  <meta property="og:title" content="{{TITLE}}">
+  <meta property="og:description" content="{{META_DESCRIPTION}}">
+  <meta property="og:url" content="{{CURRENT_URL}}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AI 주식 레이더">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="/styles.css">
+  
+  <style>
+    .ranking-page-container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    
+    .ranking-nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 0.5rem;
+      border-radius: 10px;
+    }
+    
+    .rank-nav-btn {
+      background: none;
+      border: 1px solid transparent;
+      color: var(--color-text-sub);
+      padding: 0.5rem 1rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: var(--transition-fast);
+    }
+    .rank-nav-btn:hover {
+      background: var(--bg-input);
+      color: var(--color-text-main);
+    }
+    .rank-nav-btn.active {
+      background: var(--color-primary-glow);
+      border-color: var(--color-primary);
+      color: var(--color-primary-hover);
+    }
+    
+    .ranking-header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 1rem;
+    }
+    
+    .ranking-header h2 {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+    
+    .share-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 0.85rem 1.25rem;
+      border-radius: 10px;
+    }
+    .share-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--color-text-sub);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .share-title i {
+      width: 1rem;
+      height: 1rem;
+    }
+    .share-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+    
+    .ai-commentary-card {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.3), rgba(15, 23, 42, 0.4));
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 10px;
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .ai-commentary-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--color-primary-hover);
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+    .ai-commentary-header i {
+      width: 1.1rem;
+      height: 1.1rem;
+    }
+    
+    .ai-commentary-body {
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: var(--color-text-main);
+      text-align: justify;
+    }
+    
+    .ranking-table-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    
+    .col-volume-val {
+      text-align: right;
+      padding-right: 1.5rem;
+    }
+    
+    .footer-link-back {
+      text-align: center;
+      margin-top: 1rem;
+    }
+    .btn-link-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--color-primary-hover);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: var(--transition-fast);
+    }
+    .btn-link-back:hover {
+      text-decoration: underline;
+      transform: translateX(-3px);
+    }
+  </style>
+</head>
+<body class="dark-theme">
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <div class="app-layout">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-logo">
+        <a href="/" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:0.5rem;">
+          <i data-lucide="radar" class="logo-icon animate-pulse"></i>
+          <h1>AI 주식 레이더 <span class="logo-badge">PRO</span></h1>
+        </a>
+      </div>
+      
+      <div class="header-controls">
+        <a href="/" class="btn-sub">
+          <i data-lucide="home"></i> 대시보드 바로가기
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="ranking-page-container">
+      
+      <!-- Category Selection Navigation -->
+      <nav class="ranking-nav-bar" id="ranking-categories">
+        <a href="/ranking/volume" class="rank-nav-btn" id="nav-volume">거래량 급증</a>
+        <a href="/ranking/momentum" class="rank-nav-btn" id="nav-momentum">상승 모멘텀</a>
+        <a href="/ranking/ai-score" class="rank-nav-btn" id="nav-ai-score">AI 점수</a>
+        <a href="/ranking/institution" class="rank-nav-btn" id="nav-institution">기관 순매수</a>
+        <a href="/ranking/foreign-buying" class="rank-nav-btn" id="nav-foreign-buying">외국인 순매수</a>
+        <a href="/ranking/breakout" class="rank-nav-btn" id="nav-breakout">신고가 돌파</a>
+      </nav>
+
+      <!-- Ranking Title and Description -->
+      <section class="ranking-header">
+        <h2>오늘의 {{CATEGORY_NAME}} 랭킹 TOP 10</h2>
+        <p class="text-muted text-sm">{{CATEGORY_DESC}}</p>
+      </section>
+
+      <!-- SNS Share Widget -->
+      <section class="share-container">
+        <div class="share-title">
+          <i data-lucide="share-2"></i>
+          <span>실시간 랭킹 결과 공유하기</span>
+        </div>
+        <div class="share-buttons">
+          <button id="btn-share-kakao" class="btn-sub">
+            <i data-lucide="message-square" style="color:#fef01b;"></i> 카카오톡 공유
+          </button>
+          <button id="btn-share-twitter" class="btn-sub">
+            <i data-lucide="twitter" style="color:#1da1f2;"></i> 트위터 공유
+          </button>
+          <button id="btn-share-link" class="btn-sub">
+            <i data-lucide="link"></i> URL 복사
+          </button>
+        </div>
+      </section>
+
+      <!-- AI Commentary Card -->
+      <section class="ai-commentary-card">
+        <div class="ai-commentary-header">
+          <i data-lucide="cpu" class="animate-pulse"></i>
+          <span>인공지능 랭킹 종합 분석 해설</span>
+        </div>
+        <div class="ai-commentary-body">
+          <p>{{AI_COMMENTARY}}</p>
+        </div>
+      </section>
+
+      <!-- Ranking Table -->
+      <section class="ranking-table-card">
+        <div class="table-container" style="max-height: none;">
+          <table class="radar-table">
+            <thead>
+              <tr>
+                <th class="col-rank">순위</th>
+                <th class="col-name">종목명</th>
+                <th class="col-price">현재가 (원)</th>
+                <th class="col-change">등락률</th>
+                <th class="col-volume-val" style="text-align:right;padding-right:1.5rem;">{{CATEGORY_NAME}}</th>
+                <th class="col-score">AI 점수</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{TABLE_ROWS}}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Back to Dashboard Footer Link -->
+      <div class="footer-link-back">
+        <a href="/" class="btn-link-back">
+          <i data-lucide="arrow-left"></i> 실시간 대시보드로 돌아가기
+        </a>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Hidden category tracker for JS -->
+  <span id="current-category-id" style="display:none;">{{CATEGORY_ID}}</span>
+
+  <!-- Client-side sharing script -->
+  <script src="/ranking.js"></script>
+</body>
+</html>

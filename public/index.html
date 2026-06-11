@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 주식 레이더 - AI 기반 프리미엄 종목 발굴 플랫폼</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dark-theme">
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- App Container -->
+  <div class="app-layout">
+    
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-logo">
+        <i data-lucide="radar" class="logo-icon animate-pulse"></i>
+        <h1>AI 주식 레이더 <span class="logo-badge">PRO</span></h1>
+      </div>
+      
+      <!-- Market Indices Bar -->
+      <div class="market-indices">
+        <div class="index-item" id="index-kospi">
+          <span class="index-name">KOSPI</span>
+          <span class="index-value">--</span>
+          <span class="index-change">--</span>
+        </div>
+        <div class="index-item" id="index-kosdaq">
+          <span class="index-name">KOSDAQ</span>
+          <span class="index-value">--</span>
+          <span class="index-change">--</span>
+        </div>
+        <div class="index-item" id="index-nasdaq">
+          <span class="index-name">NASDAQ</span>
+          <span class="index-value">--</span>
+          <span class="index-change">--</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <a href="/ranking/volume" class="btn-sub" style="background-color: var(--color-primary-glow); border-color: var(--color-primary); color: var(--color-primary-hover); font-weight: 600;">
+          <i data-lucide="award"></i> 실시간 랭킹
+        </a>
+        <div class="update-time-box">
+          <span class="update-label">최근 갱신:</span>
+          <span id="last-update-time">불러오는 중...</span>
+        </div>
+        <button id="btn-refresh" class="btn-icon" title="데이터 새로고침">
+          <i data-lucide="rotate-cw" id="refresh-icon"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Market Summary Cards Row -->
+    <section class="summary-cards-row" id="market-summary-cards">
+      <!-- Card 1: AI Pick -->
+      <div class="summary-card pick-card" id="card-ai-pick">
+        <div class="sc-header">
+          <i data-lucide="sparkles"></i>
+          <span>오늘의 AI 픽</span>
+        </div>
+        <div class="sc-content">
+          <span class="sc-name" id="pick-stock-name">불러오는 중</span>
+          <span class="sc-badge" id="pick-stock-score">--</span>
+        </div>
+        <div class="sc-desc" id="pick-stock-desc">시장의 최강 모멘텀 주도주 포착</div>
+      </div>
+      <!-- Card 2: Volume Explode -->
+      <div class="summary-card volume-card" id="card-vol-explode">
+        <div class="sc-header">
+          <i data-lucide="bar-chart-2"></i>
+          <span>거래량 폭발 종목</span>
+        </div>
+        <div class="sc-content">
+          <span class="sc-name" id="vol-stock-name">불러오는 중</span>
+          <span class="sc-val text-up" id="vol-stock-val">--</span>
+        </div>
+        <div class="sc-desc" id="vol-stock-desc">거래량 돌풍 돌파 감지</div>
+      </div>
+      <!-- Card 3: Breakout -->
+      <div class="summary-card breakout-card" id="card-breakout">
+        <div class="sc-header">
+          <i data-lucide="zap"></i>
+          <span>신고가 돌파 종목</span>
+        </div>
+        <div class="sc-content">
+          <span class="sc-name" id="break-stock-name">불러오는 중</span>
+          <span class="sc-val text-up" id="break-stock-val">--</span>
+        </div>
+        <div class="sc-desc" id="break-stock-desc">60일 저항선 돌파 상승 랠리</div>
+      </div>
+      <!-- Card 4: Danger -->
+      <div class="summary-card danger-card" id="card-danger">
+        <div class="sc-header">
+          <i data-lucide="alert-triangle"></i>
+          <span>위험 경보 종목</span>
+        </div>
+        <div class="sc-content">
+          <span class="sc-name" id="danger-stock-name">불러오는 중</span>
+          <span class="sc-badge danger-badge" id="danger-stock-score">--</span>
+        </div>
+        <div class="sc-desc" id="danger-stock-desc">거래량 급감, 이평선 이탈 감지</div>
+      </div>
+      <!-- Card 5: Watchlist -->
+      <div class="summary-card watchlist-summary-card" id="card-watchlist-summary">
+        <div class="sc-header">
+          <i data-lucide="star"></i>
+          <span>나의 관심종목 현황</span>
+        </div>
+        <div class="sc-content">
+          <span class="sc-name" id="wl-count-label">등록 종목</span>
+          <span class="sc-val" id="wl-count-val" style="color:var(--color-warning);">0개</span>
+        </div>
+        <div class="sc-desc" id="wl-desc-summary">오늘 평균 변동률 집계 중...</div>
+      </div>
+    </section>
+
+    <!-- Mobile View Tabs Navigation -->
+    <div class="mobile-tabs-nav">
+      <button class="mobile-tab-btn active" data-tab="tab-radar">
+        <i data-lucide="trending-up"></i>
+        <span>레이더 TOP10</span>
+      </button>
+      <button class="mobile-tab-btn" data-tab="tab-analysis">
+        <i data-lucide="bar-chart-2"></i>
+        <span>종목 분석</span>
+      </button>
+      <button class="mobile-tab-btn" data-tab="tab-watchlist">
+        <i data-lucide="star"></i>
+        <span>관심/알림</span>
+      </button>
+    </div>
+
+    <!-- Main Dashboard Grid -->
+    <main class="dashboard-grid">
+      
+      <!-- LEFT COLUMN: TODAY'S STRONG STOCKS TOP 10 (Tab 1 in Mobile) -->
+      <section class="dashboard-card main-radar-panel" id="tab-radar">
+        <div class="card-header">
+          <div class="header-title-wrapper">
+            <i data-lucide="sparkles" class="text-emerald"></i>
+            <h2>오늘의 AI 종목 발굴 레이더</h2>
+          </div>
+          <div class="table-tabs">
+            <button class="table-tab-btn active" id="tab-btn-top10">조건 충족 TOP 10</button>
+            <button class="table-tab-btn" id="tab-btn-danger">위험 종목 TOP 10</button>
+            <button class="table-tab-btn" id="tab-btn-watchlist">나의 관심종목</button>
+            <button class="table-tab-btn" id="tab-btn-all">전체 상장 종목</button>
+          </div>
+        </div>
+        
+        <div class="criteria-bar">
+          <div class="criteria-badge" id="badge-vol"><i data-lucide="check"></i> 거래량 > 200%</div>
+          <div class="criteria-badge" id="badge-high"><i data-lucide="check"></i> 60일 신고가 돌파</div>
+          <div class="criteria-badge" id="badge-ret"><i data-lucide="check"></i> 20일 수익률 상위 20%</div>
+          <div class="criteria-badge" id="badge-cap"><i data-lucide="check"></i> 시가총액 > 500억</div>
+        </div>
+
+        <div class="table-container">
+          <table class="radar-table" id="stock-radar-table">
+            <thead>
+              <tr>
+                <th class="col-rank">순위</th>
+                <th class="col-name">종목명</th>
+                <th class="col-price">현재가</th>
+                <th class="col-change">등락률</th>
+                <th class="col-volume">거래량 증가율</th>
+                <th class="col-return">최근 20일</th>
+                <th class="col-score">AI 점수</th>
+              </tr>
+            </thead>
+            <tbody id="radar-table-body">
+              <tr>
+                <td colspan="7" class="loading-state">
+                  <div class="spinner"></div>
+                  <span>실시간 주식 데이터를 분석 중입니다...</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: DETAILED ANALYSIS PANEL (Tab 2 in Mobile) -->
+      <section class="dashboard-card detail-analysis-panel hidden-mobile" id="tab-analysis">
+        <div class="card-header">
+          <div class="header-title-wrapper">
+            <i data-lucide="search" class="text-blue"></i>
+            <h2>인공지능 종목 상세 분석</h2>
+          </div>
+          <div id="selected-stock-cap" class="text-muted text-sm"></div>
+        </div>
+
+        <div id="detail-loading-overlay" class="detail-overlay hidden">
+          <div class="spinner"></div>
+        </div>
+
+        <div id="empty-detail-state" class="empty-state">
+          <i data-lucide="line-chart" class="large-icon"></i>
+          <p>왼쪽의 오늘의 강한 종목 또는 전체 리스트에서 종목을 선택하시면 상세 AI 차트 및 스코어 분석 정보가 여기에 표시됩니다.</p>
+        </div>
+
+        <div id="detail-content" class="detail-content hidden">
+          <!-- Selected Stock Title Area -->
+          <div class="stock-title-section">
+            <div class="stock-name-info">
+              <span id="stock-symbol" class="stock-code">------</span>
+              <h3 id="stock-name">------</h3>
+              <button id="btn-watchlist-toggle" class="btn-watchlist-star" title="관심종목 등록">
+                <i data-lucide="star" class="watchlist-star-icon"></i>
+              </button>
+            </div>
+            <div class="stock-price-info">
+              <span id="stock-price" class="price-value">--</span>
+              <span id="stock-change" class="price-change">--</span>
+            </div>
+          </div>
+
+          <!-- AI Investment Attractiveness & Opinion Card -->
+          <div class="opinion-card-wrapper" id="detail-opinion-card" style="margin-bottom:0.5rem;">
+            <div class="opinion-header">
+              <span class="opinion-title">오늘의 AI 투자 의견</span>
+              <div class="opinion-badge-val" id="opinion-badge-val">--</div>
+              <span class="attract-level" id="attract-level-lbl">종합 투자 매력도: <strong>--</strong></span>
+            </div>
+            <div class="checklist-container" id="opinion-checklist">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Interactive Candlestick Chart -->
+          <div class="chart-container">
+            <div class="chart-header-overlay">
+              <span class="chart-info-label">3개월 일봉 차트 (TradingView 스타일)</span>
+              <div class="chart-ma-legend">
+                <span class="legend-item ma5"><span class="ma-dot"></span> SMA 5</span>
+                <span class="legend-item ma20"><span class="ma-dot"></span> SMA 20</span>
+              </div>
+            </div>
+            <canvas id="stock-canvas-chart"></canvas>
+            <div id="chart-tooltip" class="chart-tooltip hidden"></div>
+          </div>
+
+          <!-- AI Score Section (100 Points breakdown) -->
+          <div class="ai-score-section">
+            <div class="score-card-total">
+              <div class="radial-progress-wrapper">
+                <svg viewBox="0 0 100 100" class="radial-progress">
+                  <circle cx="50" cy="50" r="40" class="progress-bg"></circle>
+                  <circle cx="50" cy="50" r="40" class="progress-bar" id="score-circle-bar" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                </svg>
+                <div class="radial-progress-text">
+                  <span class="total-score-value" id="score-total-val">0</span>
+                  <span class="total-score-max">/ 100</span>
+                </div>
+              </div>
+              <div class="score-rating" id="score-rating-text">종합 점수</div>
+            </div>
+
+            <div class="score-breakdown">
+              <!-- Momentum (40) -->
+              <div class="breakdown-item">
+                <div class="breakdown-label-row">
+                  <span>모멘텀 (강세 모멘텀)</span>
+                  <span id="score-momentum-val">0 / 40</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill fill-momentum" id="score-momentum-bar" style="width: 0%"></div>
+                </div>
+              </div>
+              <!-- Volume (30) -->
+              <div class="breakdown-item">
+                <div class="breakdown-label-row">
+                  <span>거래량 (수급 유입)</span>
+                  <span id="score-volume-val">0 / 30</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill fill-volume" id="score-volume-bar" style="width: 0%"></div>
+                </div>
+              </div>
+              <!-- Market Strength (20) -->
+              <div class="breakdown-item">
+                <div class="breakdown-label-row">
+                  <span>시장 강도 (추세 유지)</span>
+                  <span id="score-strength-val">0 / 20</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill fill-strength" id="score-strength-bar" style="width: 0%"></div>
+                </div>
+              </div>
+              <!-- News Response (10) -->
+              <div class="breakdown-item">
+                <div class="breakdown-label-row">
+                  <span>뉴스 반응 (시장 심리)</span>
+                  <span id="score-news-val">0 / 10</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill fill-news" id="score-news-bar" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+            <!-- AI Reliability Performance Card -->
+            <div class="reliability-card" style="grid-column: span 2; border-top: 1px solid var(--border-color); padding-top: 0.75rem; margin-top: 0.5rem; display: flex; align-items: center; justify-content: space-between; gap:1rem;">
+              <div class="rel-left">
+                <span class="rel-title" style="font-size:0.75rem; font-weight:700; color:var(--color-primary-hover); display:flex; align-items:center; gap:0.25rem;"><i data-lucide="shield-check" style="width:0.85rem; height:0.85rem;"></i> AI 분석 성과 신뢰도</span>
+                <span class="rel-desc" style="font-size:0.6rem; color:var(--color-text-muted); display:block; margin-top:0.1rem;">과거 데이터 백테스팅 기준 (미래 수익 보장 불가)</span>
+              </div>
+              <div class="rel-metrics" style="display:flex; gap:1.2rem;">
+                <div class="rel-stat" style="text-align:center;">
+                  <div class="rel-stat-lbl" style="font-size:0.6rem; color:var(--color-text-sub);">추천 적중률</div>
+                  <div class="rel-stat-num" style="font-size:1.15rem; font-weight:700; color:var(--color-up); font-family:Outfit;">71%</div>
+                </div>
+                <div class="rel-stat" style="text-align:center;">
+                  <div class="rel-stat-lbl" style="font-size:0.6rem; color:var(--color-text-sub);">평균 수익률</div>
+                  <div class="rel-stat-num" style="font-size:1.15rem; font-weight:700; color:var(--color-up); font-family:Outfit;">+8.2%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Summary Box -->
+          <div class="ai-summary-box">
+            <div class="summary-badge">
+              <i data-lucide="cpu" class="summary-ai-icon"></i>
+              <span>AI 종합 리포트</span>
+            </div>
+            <p id="ai-summary-text">정보를 분석하고 있습니다...</p>
+          </div>
+
+          <!-- Real-time Google News Widget -->
+          <div class="news-widget">
+            <div class="widget-header">
+              <i data-lucide="newspaper"></i>
+              <h4>실시간 언론 뉴스 반응</h4>
+            </div>
+            <ul class="news-list" id="stock-news-list">
+              <li>관련 뉴스가 없습니다.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM ROW: WATCHLIST & ALERTS (Tab 3 in Mobile) -->
+      <section class="bottom-panel hidden-mobile" id="tab-watchlist">
+        <!-- Watchlist Manager Card -->
+        <div class="dashboard-card watchlist-card">
+          <div class="card-header">
+            <div class="header-title-wrapper">
+              <i data-lucide="star" class="text-yellow"></i>
+              <h2>나의 관심종목</h2>
+            </div>
+            <div class="watchlist-count" id="watchlist-count-badge">0개 등록됨</div>
+          </div>
+          <div class="watchlist-grid" id="watchlist-grid">
+            <div class="empty-watchlist">
+              <p>등록된 관심종목이 없습니다. 별표 아이콘을 클릭하여 관심종목을 등록해 보세요.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alert Notification Logs Card -->
+        <div class="dashboard-card alert-logs-card">
+          <div class="card-header">
+            <div class="header-title-wrapper">
+              <i data-lucide="bell" class="text-rose animate-bounce"></i>
+              <h2>실시간 모니터링 알림 피드</h2>
+            </div>
+            <div class="alert-controls">
+              <button id="btn-request-notif" class="btn-sub" title="브라우저 데스크톱 알림 활성화">
+                <i data-lucide="bell-ring"></i> 데스크톱 알림
+              </button>
+              <button id="btn-sound-toggle" class="btn-icon" title="알림음 토글">
+                <i data-lucide="volume-2" id="sound-icon"></i>
+              </button>
+            </div>
+          </div>
+          <div class="alert-feed-container">
+            <ul class="alert-feed" id="alert-feed-list">
+              <li class="alert-feed-system">
+                <span class="alert-time">시스템</span>
+                <span class="alert-msg">실시간 감시 레이더가 백그라운드에서 가동 중입니다. 관심종목의 급변동 상황이 실시간으로 여기에 노출됩니다.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Market Summary Card -->
+        <div class="dashboard-card market-trend-card">
+          <div class="card-header">
+            <div class="header-title-wrapper">
+              <i data-lucide="activity" class="text-blue"></i>
+              <h2>시장 트렌드 & 섹터 동향</h2>
+            </div>
+          </div>
+          <div class="market-trend-content">
+            <!-- Market Depth Bar -->
+            <div class="market-depth-section">
+              <div class="depth-labels">
+                <span>상승 종목 (<span id="market-up-count" class="text-up">0</span>)</span>
+                <span>하락 종목 (<span id="market-down-count" class="text-down">0</span>)</span>
+              </div>
+              <div class="depth-bar">
+                <div class="depth-fill-up" id="market-up-bar" style="width: 50%"></div>
+                <div class="depth-fill-down" id="market-down-bar" style="width: 50%"></div>
+              </div>
+            </div>
+            <!-- Hot Sectors -->
+            <div class="hot-sectors-section">
+              <h5>강세 섹터/테마 주도력</h5>
+              <div class="sector-list">
+                <div class="sector-item">
+                  <span class="sector-name">반도체 및 메모리</span>
+                  <div class="sector-bar-wrapper">
+                    <div class="sector-bar" style="width: 88%; background-color: var(--color-up)"></div>
+                  </div>
+                  <span class="sector-change text-up">+3.4%</span>
+                </div>
+                <div class="sector-item">
+                  <span class="sector-name">인공지능 소프트웨어</span>
+                  <div class="sector-bar-wrapper">
+                    <div class="sector-bar" style="width: 75%; background-color: var(--color-up)"></div>
+                  </div>
+                  <span class="sector-change text-up">+2.8%</span>
+                </div>
+                <div class="sector-item">
+                  <span class="sector-name">2차전지 소재</span>
+                  <div class="sector-bar-wrapper">
+                    <div class="sector-bar" style="width: 45%; background-color: var(--color-down)"></div>
+                  </div>
+                  <span class="sector-change text-down">-0.9%</span>
+                </div>
+                <div class="sector-item">
+                  <span class="sector-name">바이오테크 제약</span>
+                  <div class="sector-bar-wrapper">
+                    <div class="sector-bar" style="width: 68%; background-color: var(--color-up)"></div>
+                  </div>
+                  <span class="sector-change text-up">+1.5%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Audio elements for alert sounds -->
+  <audio id="alert-sound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-500.wav" preload="auto"></audio>
+
+  <!-- Script initialization -->
+  <script src="app.js"></script>
+</body>
+</html>

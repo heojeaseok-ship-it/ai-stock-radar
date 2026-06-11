@@ -1,0 +1,13 @@
+{
+  "name": "ai-stock-radar",
+  "version": "1.0.0",
+  "description": "AI Stock Radar - AI-based Premium Stock Discovery Dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "private": true
+}
